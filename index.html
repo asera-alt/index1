@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Quest v1.0</title>
+    <style>
+        body { font-family: 'Apple SD Gothic Neo', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .app-container { background: white; width: 350px; border-radius: 20px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        .character-box { background: #e0f7fa; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        #char-level { font-weight: bold; color: #00796b; font-size: 1.2em; }
+        .stats { margin: 10px 0; font-size: 0.9em; color: #555; }
+        .input-group { display: flex; flex-direction: column; gap: 10px; }
+        input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1em; }
+        button { padding: 12px; background: #00796b; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        button:active { transform: scale(0.98); }
+        .log { margin-top: 20px; text-align: left; font-size: 0.8em; color: #777; height: 100px; overflow-y: auto; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>⚔️ 실적 던전 입구</h2>
+    
+    <div class="character-box">
+        <div id="char-level">Lv.1 견습 전사</div>
+        <div class="stats">누적 경험치: <span id="exp">0</span> XP</div>
+        <div style="width: 100%; background: #ddd; height: 10px; border-radius: 5px;">
+            <div id="exp-bar" style="width: 0%; background: #4caf50; height: 10px; border-radius: 5px; transition: 0.3s;"></div>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <input type="number" id="sales-input" placeholder="이번 주 매출액 입력 (원)">
+        <button onclick="updateStats()">실적 입력 & 공격!</button>
+    </div>
+
+    <div class="log" id="game-log">
+        [시스템] 모험을 시작할 준비가 되셨나요?
+    </div>
+</div>
+
+<script>
+    let totalExp = 0;
+    const levels = ["견습 전사", "정예 기사", "백전노장", "영업 마스터", "전설의 판매왕"];
+
+    function updateStats() {
+        const input = document.getElementById('sales-input');
+        const log = document.getElementById('game-log');
+        const val = parseInt(input.value);
+
+        if (isNaN(val) || val <= 0) {
+            alert("정확한 숫자를 입력해 주세요!");
+            return;
+        }
+
+        // 간단한 경험치 환산 로직 (10,000원당 1XP)
+        const earnedExp = Math.floor(val / 10000);
+        totalExp += earnedExp;
+
+        // 레벨 계산
+        let levelIdx = Math.min(Math.floor(totalExp / 100), levels.length - 1);
+        let progress = (totalExp % 100);
+
+        // UI 업데이트
+        document.getElementById('exp').innerText = totalExp;
+        document.getElementById('char-level').innerText = `Lv.${levelIdx + 1} ${levels[levelIdx]}`;
+        document.getElementById('exp-bar').style.width = progress + "%";
+
+        // 로그 기록
+        const newLog = document.createElement('div');
+        newLog.innerText = `[전투] ${val.toLocaleString()}원의 실적으로 ${earnedExp}XP 획득!`;
+        log.prepend(newLog);
+
+        input.value = "";
+    }
+</script>
+
+</body>
+</html>
